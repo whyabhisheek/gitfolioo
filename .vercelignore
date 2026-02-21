@@ -1,0 +1,51 @@
+# Vercel Deployment Ignore File
+# Files and directories to exclude from Vercel deployment
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Logs
+*.log
+logs/
+
+# Environment files (keep sensitive data secure)
+.env
+.env.local
+.env.production
+
+# Development files
+test_repo.py
+README.md
+.git/
+
+# Build artifacts
+build/
+dist/
+
+# Node modules (if any)
+node_modules/
+
+# Vercel specific
+.vercel/

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Portfolio Generator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .error {
+            color: #e74c3c;
+            background: #fdf2f2;
+            border: 1px solid #f5c6cb;
+            padding: 0.75rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            display: none;
+        }
+        .success {
+            color: #27ae60;
+            background: #d5f4e6;
+            border: 1px solid #c3e6cb;
+            padding: 0.75rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 GitHub Portfolio Generator</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 2rem;">
+            Generate a beautiful portfolio website from your GitHub profile
+        </p>
+
+            <div id="previewSection" style="display: none; margin-bottom: 2rem;">
+                <h2 style="text-align: center; color: #333;">Portfolio Preview</h2>
+                <div id="portfolioPreview" style="border: 2px solid #ddd; border-radius: 10px; padding: 1rem; background: white; max-height: 400px; overflow-y: auto;"></div>
+            </div>
+
+            <form id="portfolioForm">
+                <div class="form-group">
+                    <label for="username">GitHub Username</label>
+                    <input type="text" id="username" name="username" required
+                           placeholder="Enter your GitHub username">
+                </div>
+
+                <div class="form-group">
+                    <label>Portfolio Theme</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="modern" name="theme" value="modern" checked>
+                            <label for="modern">Modern</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="minimal" name="theme" value="minimal">
+                            <label for="minimal">Minimal</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn">Preview Portfolio</button>
+                <button type="button" id="deployBtn" style="display: none; background: #27ae60; margin-left: 1rem;">Deploy to GitHub</button>
+        <div class="error" id="error"></div>
+        <div class="success" id="success"></div>
+    </div>
+
+    <script>
+        document.getElementById('portfolioForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const theme = document.querySelector('input[name="theme"]:checked').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const deployBtn = document.getElementById('deployBtn');
+            const previewSection = document.getElementById('previewSection');
+            const portfolioPreview = document.getElementById('portfolioPreview');
+            const error = document.getElementById('error');
+            const success = document.getElementById('success');
+
+            // Reset states
+            error.style.display = 'none';
+            success.style.display = 'none';
+            previewSection.style.display = 'none';
+            deployBtn.style.display = 'none';
+            portfolioPreview.innerHTML = '';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Loading...';
+
+            try {
+                // First, fetch portfolio data for preview
+                const response = await fetch(`/api/v1/portfolio/${username}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Display preview
+                    previewSection.style.display = 'block';
+                    portfolioPreview.innerHTML = `
+                        <div style="text-align: center; margin-bottom: 1rem;">
+                            <img src="${data.avatar_url}" alt="${data.name}" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid #667eea;">
+                            <h3>${data.name || data.username}</h3>
+                            <p>${data.bio || 'No bio available'}</p>
+                            <p><strong>${data.public_repos}</strong> repositories • <strong>${data.followers}</strong> followers</p>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <h4>Top Repositories:</h4>
+                            <ul style="list-style: none; padding: 0;">
+                                ${data.top_repos.slice(0, 5).map(repo => `
+                                    <li style="margin-bottom: 0.5rem; padding: 0.5rem; border: 1px solid #eee; border-radius: 5px;">
+                                        <strong><a href="${repo.html_url}" target="_blank">${repo.name}</a></strong>
+                                        ${repo.description ? `<br><small>${repo.description}</small>` : ''}
+                                        <br><small>⭐ ${repo.stargazers_count} • ${repo.language || 'N/A'}</small>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        <div style="text-align: center; margin-top: 1rem;">
+                            <a href="/portfolio/${username}" target="_blank" style="background: #667eea; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 5px;">View Full Portfolio Page</a>
+                        </div>
+                    `;
+
+                    // Show deploy button
+                    deployBtn.style.display = 'inline-block';
+                    deployBtn.onclick = () => attemptDeployment(username, theme);
+
+                    success.style.display = 'block';
+                    success.innerHTML = '<strong>✅ Preview loaded!</strong> Check out your portfolio above.';
+                } else {
+                    throw new Error(data.detail || 'Failed to load portfolio data');
+                }
+            } catch (err) {
+                error.style.display = 'block';
+                error.textContent = `❌ Error: ${err.message}`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Preview Portfolio';
+            }
+        });
+
+        async function attemptDeployment(username, theme) {
+            const deployBtn = document.getElementById('deployBtn');
+            const error = document.getElementById('error');
+            const success = document.getElementById('success');
+
+            deployBtn.disabled = true;
+            deployBtn.textContent = 'Deploying...';
+            error.style.display = 'none';
+            success.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/v1/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, theme })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    success.style.display = 'block';
+                    success.innerHTML = `
+                        <strong>✅ Portfolio Deployed!</strong><br>
+                        <a href="${data.portfolio_url}" target="_blank" style="color: #27ae60; text-decoration: underline;">
+                            View your live portfolio here
+                        </a>
+                    `;
+                } else {
+                    throw new Error(data.detail || 'Failed to deploy portfolio');
+                }
+            } catch (err) {
+                error.style.display = 'block';
+                error.textContent = `❌ Deployment Error: ${err.message}. You can still view the preview above.`;
+            } finally {
+                deployBtn.disabled = false;
+                deployBtn.textContent = 'Deploy to GitHub';
+            }
+        }
+    </script>
+</body>
+</html></content>
+<parameter name="filePath">c:\Users\abh_i\GitFolio\app\templates\index.html
